@@ -1,0 +1,80 @@
+========== [1/5] JNI: javac -h -> gcc -shared -> java ==========
+=== 1. JNIEnv / ABI introspection ===
+  GetVersion=0x00150000, sizeof(void*)=8, sizeof(jint)=4, sizeof(jlong)=8, sizeof(jobject)=8, sizeof(JNIEnv*)=8
+=== 2. Primitive types (name-based resolution) ===
+  add(3, 4) = 7
+=== 3. RegisterNatives (dynamic registration) ===
+  registeredMultiply(6, 7) = 42
+=== 4. Strings ===
+  reverse("Hello-JNI-中文") = 文中-INJ-olleH
+  stringInfo("中文A😀") = GetStringLength=5 (UTF-16 units), GetStringUTFLength=13 (modified UTF-8 bytes), sizeof(jchar)=2
+=== 5. Arrays ===
+  sumArray([1..5]) = 15
+  after scaleArray(...,10) = [10, 20, 30, 40, 50]
+  sumArrayCritical = 150
+  sumDirectBuffer = 150
+=== 6. Instance method + object field access ===
+  bumpAndGet() = 11, counter field = 11
+=== 7. C -> Java callback ===
+  [Java <- C] onNativeEvent: from C, value=21
+  triggerCallback("from C", 21) = 43
+=== 8. Exception raised in C ===
+  caught: java.lang.IllegalArgumentException: C 层主动抛出: bad input
+=== 9. Native pthread attaches to the JVM ===
+  [Java <- pthread] onAsyncDone from jni-demo-native-thread
+=== ALL JNI CHECKS PASSED ===
+[C] JNI_OnLoad: RegisterNatives OK, global class ref cached
+========== [2/5] JNA: pure Java, no C glue ==========
+=== JNA: libc ===
+  getpid()          = 14443
+  Java ProcessHandle= 14443
+  abs(-42)          = 42
+  strlen("JNA")     = 3
+=== JNA: our own libjnidemo.so (plain C ABI) ===
+  c_add(20, 22)     = 42
+=== ALL JNA CHECKS PASSED ===
+========== [3/5] Panama FFM: downcall + upcall (JDK 21 preview) ==========
+Note: panama/PanamaDemo.java uses preview features of Java SE 21.
+Note: Recompile with -Xlint:preview for details.
+=== 1. downcall: libc strlen / abs / getpid ===
+  strlen("Hello Panama / FFM") = 18
+  abs(-1234)  = 1234
+  getpid()    = 14487  (Java ProcessHandle = 14487)
+=== 2. downcall: our own libjnidemo.so via libraryLookup ===
+  c_add(20, 22) = 42
+=== 3. upcall: Java comparator passed to libc qsort ===
+  sorted = [1, 2, 3, 4, 5]
+=== ALL PANAMA FFM CHECKS PASSED ===
+========== [4/5] Call-overhead benchmark ==========
+  sink=100250010500000  (n=10000000)
+  Java static call :     0.68 ns/op
+  JNI call         :    11.54 ns/op
+  ratio            :    17.05 x
+[C] JNI_OnLoad: RegisterNatives OK, global class ref cached
+Note: bench/FfmBench.java uses preview features of Java SE 21.
+Note: Recompile with -Xlint:preview for details.
+  sink=147000000  (n=10000000)
+  Java Math.abs   :     1.06 ns/op
+  FFM downcall    :    13.97 ns/op
+  ratio           :    13.12 x
+========== [5/5] Artifacts & exported symbols ==========
+-rw-r--r-- 1 root root 3.0K Dec  2 12:27 build/include/com_example_jni_NativeDemo.h
+-rwxr-xr-x 1 root root  18K Dec  2 12:27 build/libjnidemo.so
+--- JNI name-based symbols + JNI_OnLoad + plain C ABI ---
+0000000000001280 T Java_com_example_jni_NativeDemo_add
+0000000000001290 T Java_com_example_jni_NativeDemo_reverse
+00000000000013a0 T Java_com_example_jni_NativeDemo_stringInfo
+0000000000001410 T Java_com_example_jni_NativeDemo_sumArray
+00000000000014b0 T Java_com_example_jni_NativeDemo_scaleArray
+0000000000001560 T Java_com_example_jni_NativeDemo_sumArrayCritical
+0000000000001600 T Java_com_example_jni_NativeDemo_sumDirectBuffer
+0000000000001650 T Java_com_example_jni_NativeDemo_libraryInfo
+00000000000016b0 T Java_com_example_jni_NativeDemo_bumpAndGet
+0000000000001750 T Java_com_example_jni_NativeDemo_triggerCallback
+0000000000001800 T Java_com_example_jni_NativeDemo_raiseIllegalArgument
+00000000000018d0 T Java_com_example_jni_NativeDemo_startNativeThread
+0000000000001970 T JNI_OnLoad
+0000000000001a70 T JNI_OnUnload
+0000000000001ae0 T c_add
+--- NOTE: there is NO Java_..._registeredMultiply symbol (RegisterNatives) ---
+========== ALL CHECKS PASSED ==========

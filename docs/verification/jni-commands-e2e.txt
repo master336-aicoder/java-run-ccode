@@ -1,0 +1,90 @@
+########## 14.1 环境自检 ##########
+NAME="Kylin Linux Advanced Server"
+VERSION="V10 (Lance)"
+ID="kylin"
+openjdk version "21.0.2" 2024-01-16
+OpenJDK Runtime Environment (build 21.0.2+13-58)
+javac 21.0.2
+/opt/jdk/jdk-21.0.2/include/jni.h
+/opt/jdk/jdk-21.0.2/include/linux/jni_md.h
+gcc (GCC) 7.3.0
+GNU Make 4.3
+ldd (GNU libc) 2.28
+/usr/bin/nm
+/usr/bin/readelf
+/usr/bin/ldd
+
+########## 14.3 一键 build.sh（全量复跑） ##########
+BUILD_EXIT=0
+00000000000018d0 T Java_com_example_jni_NativeDemo_startNativeThread
+0000000000001970 T JNI_OnLoad
+0000000000001a70 T JNI_OnUnload
+0000000000001ae0 T c_add
+--- NOTE: there is NO Java_..._registeredMultiply symbol (RegisterNatives) ---
+========== ALL CHECKS PASSED ==========
+
+########## 14.4.2 导出符号 ##########
+0000000000001280 T Java_com_example_jni_NativeDemo_add
+0000000000001290 T Java_com_example_jni_NativeDemo_reverse
+00000000000013a0 T Java_com_example_jni_NativeDemo_stringInfo
+0000000000001410 T Java_com_example_jni_NativeDemo_sumArray
+00000000000014b0 T Java_com_example_jni_NativeDemo_scaleArray
+0000000000001560 T Java_com_example_jni_NativeDemo_sumArrayCritical
+0000000000001600 T Java_com_example_jni_NativeDemo_sumDirectBuffer
+0000000000001650 T Java_com_example_jni_NativeDemo_libraryInfo
+00000000000016b0 T Java_com_example_jni_NativeDemo_bumpAndGet
+0000000000001750 T Java_com_example_jni_NativeDemo_triggerCallback
+0000000000001800 T Java_com_example_jni_NativeDemo_raiseIllegalArgument
+00000000000018d0 T Java_com_example_jni_NativeDemo_startNativeThread
+0000000000001970 T JNI_OnLoad
+0000000000001a70 T JNI_OnUnload
+0000000000001ae0 T c_add
+
+########## 14.5 A ##########
+13
+  public static native int add(int, int);
+    descriptor: (II)I
+    flags: (0x0109) ACC_PUBLIC, ACC_STATIC, ACC_NATIVE
+
+  public static native int registeredMultiply(int, int);
+    descriptor: (II)I
+    flags: (0x0109) ACC_PUBLIC, ACC_STATIC, ACC_NATIVE
+  public int onNativeEvent(java.lang.String, int);
+    descriptor: (Ljava/lang/String;I)I
+    flags: (0x0001) ACC_PUBLIC
+    Code:
+      stack=3, locals=3, args_size=3
+########## 14.5 B ##########
+  public static native int add(int, int);
+    descriptor: (II)I
+--
+  public static native java.lang.String stringInfo(java.lang.String);
+    descriptor: (Ljava/lang/String;)Ljava/lang/String;
+--
+  public static native long sumArray(int[]);
+    descriptor: ([I)J
+########## 14.5 C ##########
+no -Xcheck:jni warnings
+########## 14.5 D（预期失败） ##########
+Exception in thread "main" java.lang.UnsatisfiedLinkError: no jnidemo in java.library.path: /usr/java/packages/lib:/usr/lib64:/lib64:/lib:/usr/lib
+	at java.base/java.lang.ClassLoader.loadLibrary(ClassLoader.java:2458)
+	at java.base/java.lang.Runtime.loadLibrary0(Runtime.java:916)
+	at java.base/java.lang.System.loadLibrary(System.java:2063)
+########## 14.5 E ##########
+=== 1. JNIEnv / ABI introspection ===
+  GetVersion=0x00150000, sizeof(void*)=8, sizeof(jint)=4, sizeof(jlong)=8, sizeof(jobject)=8, sizeof(JNIEnv*)=8
+=== 2. Primitive types (name-based resolution) ===
+  add(3, 4) = 7
+########## 14.5 F ##########
+ 0x0000000000000001 (NEEDED)             Shared library: [libpthread.so.0]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
+	linux-vdso.so.1 (0x00007ffe64b7a000)
+	libpthread.so.0 => /usr/lib64/libpthread.so.0 (0x00007f5e60dd9000)
+	libc.so.6 => /usr/lib64/libc.so.6 (0x00007f5e60c21000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007f5e60e18000)
+########## 14.5 G ##########
+    java.library.path = /usr/java/packages/lib
+        /usr/lib64
+
+########## DONE ##########
+[exit_code=0]

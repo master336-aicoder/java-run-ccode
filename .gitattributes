@@ -1,0 +1,11 @@
+# Shell scripts must keep LF on every platform: a CRLF build.sh uploaded to
+# Linux fails with "/bin/bash^M: bad interpreter".
+*.sh text eol=lf
+*.c   text eol=lf
+*.h   text eol=lf
+*.java text eol=lf
+*.md  text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.xml text eol=lf
+*.txt text eol=lf

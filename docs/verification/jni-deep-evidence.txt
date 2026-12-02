@@ -1,0 +1,66 @@
+=== A) class 文件：ACC_NATIVE 标志与「无 Code 属性」 ===
+ACC_NATIVE 出现次数: 13
+--- add 方法块 ---
+  public static native int add(int, int);
+    descriptor: (II)I
+    flags: (0x0109) ACC_PUBLIC, ACC_STATIC, ACC_NATIVE
+
+  public static native int registeredMultiply(int, int);
+    descriptor: (II)I
+    flags: (0x0109) ACC_PUBLIC, ACC_STATIC, ACC_NATIVE
+--- 对照：普通方法 onNativeEvent 有 Code ---
+  public int onNativeEvent(java.lang.String, int);
+    descriptor: (Ljava/lang/String;I)I
+    flags: (0x0001) ACC_PUBLIC
+    Code:
+      stack=3, locals=3, args_size=3
+
+=== B) javap -s：JNI 方法描述符 ===
+  public static native int add(int, int);
+    descriptor: (II)I
+--
+  public static native java.lang.String stringInfo(java.lang.String);
+    descriptor: (Ljava/lang/String;)Ljava/lang/String;
+--
+  public static native long sumArray(int[]);
+    descriptor: ([I)J
+--
+  public native int triggerCallback(java.lang.String, int);
+    descriptor: (Ljava/lang/String;I)I
+
+=== C) -Xcheck:jni 官方 JNI 使用校验 ===
+  after scaleArray(...,10) = [10, 20, 30, 40, 50]
+  sumArrayCritical = 150
+  sumDirectBuffer = 150
+=== 6. Instance method + object field access ===
+  bumpAndGet() = 11, counter field = 11
+=== 7. C -> Java callback ===
+  [Java <- C] onNativeEvent: from C, value=21
+  triggerCallback("from C", 21) = 43
+=== 8. Exception raised in C ===
+  caught: java.lang.IllegalArgumentException: C 层主动抛出: bad input
+=== 9. Native pthread attaches to the JVM ===
+  [Java <- pthread] onAsyncDone from jni-demo-native-thread
+=== ALL JNI CHECKS PASSED ===
+[C] JNI_OnLoad: RegisterNatives OK, global class ref cached
+
+=== D) 负向验证：不指定 java.library.path ===
+Exception in thread "main" java.lang.UnsatisfiedLinkError: no jnidemo in java.library.path: /usr/java/packages/lib:/usr/lib64:/lib64:/lib:/usr/lib
+	at java.base/java.lang.ClassLoader.loadLibrary(ClassLoader.java:2458)
+	at java.base/java.lang.Runtime.loadLibrary0(Runtime.java:916)
+	at java.base/java.lang.System.loadLibrary(System.java:2063)
+	at com.example.jni.NativeDemo.<clinit>(NativeDemo.java:19)
+
+=== E) LD_LIBRARY_PATH 会被纳入默认 java.library.path ===
+=== 1. JNIEnv / ABI introspection ===
+  GetVersion=0x00150000, sizeof(void*)=8, sizeof(jint)=4, sizeof(jlong)=8, sizeof(jobject)=8, sizeof(JNIEnv*)=8
+=== 2. Primitive types (name-based resolution) ===
+  add(3, 4) = 7
+
+=== F) ELF 动态依赖 ===
+ 0x0000000000000001 (NEEDED)             共享库：[libpthread.so.0]
+ 0x0000000000000001 (NEEDED)             共享库：[libc.so.6]
+
+=== G) 默认 java.library.path 实际值 ===
+    java.library.path = /usr/java/packages/lib
+        /usr/lib64

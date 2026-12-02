@@ -1,0 +1,33 @@
+# ---- Build output ----
+**/target/
+*.class
+*.jar
+*.war
+
+# ---- Local verification workspace (SSH/upload scripts, server connection details) ----
+_verify/
+
+# ---- WorkBuddy project data (never commit) ----
+.workbuddy/
+
+# ---- IDE / OS ----
+.idea/
+*.iml
+.vscode/
+.settings/
+.project
+.classpath
+.DS_Store
+Thumbs.db
+
+# ---- Logs & temp ----
+*.log
+*.tmp
+*.bak
+
+# ---- Secrets: never commit local env / override files ----
+.env
+*.env
+application-local.yml
+application-local.yaml
+application-secret.yml
