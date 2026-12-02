@@ -854,7 +854,7 @@ G) 默认 java.library.path = /usr/java/packages/lib:/usr/lib64:/lib64:/lib:/usr
 
 ## 14. 完整命令清单（可直接复制，11 服务器逐条实测）
 
-> 本节把全文散落的编译 / 运行命令收拢成**一份可独立执行的清单**。所有命令都在 `192.168.1.11`（Kylin V10 SP3 / OpenJDK 21.0.2 / GCC 7.3.0 / glibc 2.28）上真实执行过；§14.4 与 `jni-demo/build.sh` **逐字对应**，§14.5 的 A~G 与 `docs/verification/jni-deep-evidence.txt` 的采集命令对应。
+> 本节把全文散落的编译 / 运行命令收拢成**一份可独立执行的清单**。所有命令都在 `192.168.1.11`（Kylin V10 SP3 / OpenJDK 21.0.2 / GCC 7.3.0 / glibc 2.28）上真实执行过；§14.4 与 `jni-demo/build.sh` **一一对应**（仅把脚本里的 `$ROOT` / `$JNA_JAR` 变量展开成直写路径，方便逐条复制执行），§14.5 的 A~G 与 `docs/verification/jni-deep-evidence.txt` 的采集命令对应。
 >
 > **约定**：以下命令均在 **`jni-demo/` 目录**下执行；`$JAVA_HOME` 按你的机器调整（实测为 `/opt/jdk/jdk-21.0.2`）；本机 Windows 没有 gcc，请在 Linux 上跑。所有路径用 `$PWD/build` 相对定位，换目录名不影响结果。
 
